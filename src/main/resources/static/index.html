@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CinéMax</title>
+<style>
+  :root {
+    --bg: #111111;
+    --bg2: #1a1a1a;
+    --bg3: #222222;
+    --red: #e50914;
+    --red2: #b0060f;
+    --text: #f0f0f0;
+    --text2: #aaaaaa;
+    --border: #333333;
+    --success: #1db954;
+    --danger: #e50914;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav { background: #0a0a0a; border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .logo { color: var(--red); font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-right: 40px; display: flex; align-items: center; gap: 8px; }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links button { background: none; border: none; color: var(--text2); cursor: pointer; padding: 8px 16px; border-radius: 6px; font-size: 14px; transition: all .2s; }
+  .nav-links button:hover { color: var(--text); background: var(--bg3); }
+  .nav-links button.active { color: var(--text); background: var(--red); }
+
+  /* PAGES */
+  .page { display: none; padding: 32px; max-width: 1100px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, #1a0000 0%, #2d0000 50%, #1a0000 100%); border-radius: 16px; padding: 48px; text-align: center; margin-bottom: 32px; border: 1px solid #3a0000; }
+  .hero h1 { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+  .hero h1 span { color: var(--red); }
+  .hero p { color: var(--text2); font-size: 15px; margin-bottom: 32px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 600px; margin: 0 auto; }
+  .stat-card { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); }
+  .stat-card .num { font-size: 32px; font-weight: 700; color: var(--red); }
+  .stat-card .label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  /* SECTION */
+  .section-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-title::before { content: ''; width: 4px; height: 18px; background: var(--red); border-radius: 2px; display: inline-block; }
+
+  /* TABLE */
+  .table-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .table-header h2 { font-size: 20px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; background: var(--bg2); border-radius: 12px; overflow: hidden; }
+  th { background: var(--bg3); padding: 12px 16px; text-align: left; font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; font-weight: 500; transition: all .2s; }
+  .btn-primary { background: var(--red); color: #fff; }
+  .btn-primary:hover { background: var(--red2); transform: translateY(-1px); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 6px 12px; font-size: 13px; }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+  .btn-edit { background: transparent; color: #3b82f6; border: 1px solid #3b82f6; padding: 6px 12px; font-size: 13px; }
+  .btn-edit:hover { background: #3b82f6; color: #fff; }
+
+  /* ALERT */
+  .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+  .alert-error { background: rgba(229,9,20,0.15); color: var(--red); border: 1px solid rgba(229,9,20,0.3); }
+  .alert-success { background: rgba(29,185,84,0.15); color: var(--success); border: 1px solid rgba(29,185,84,0.3); }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--bg2); border-radius: 16px; padding: 28px; width: 460px; max-width: 95vw; border: 1px solid var(--border); }
+  .modal h3 { font-size: 18px; margin-bottom: 20px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .form-group input, .form-group select { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 14px; outline: none; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--red); }
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+  .btn-cancel { background: var(--bg3); color: var(--text2); }
+  .btn-cancel:hover { background: var(--border); }
+
+  /* FILMS GRID (accueil) */
+  .films-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+  .film-card { background: var(--bg2); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: transform .2s, border-color .2s; cursor: pointer; }
+  .film-card:hover { transform: translateY(-4px); border-color: var(--red); }
+  .film-poster { height: 180px; background: linear-gradient(135deg, #2d0000, #1a1a2d); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .film-info { padding: 12px; }
+  .film-info .title { font-size: 13px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .film-info .genre { font-size: 11px; color: var(--text2); }
+
+  /* SEANCE CARDS (accueil) */
+  .seances-list { display: flex; flex-direction: column; gap: 10px; }
+  .seance-card { background: var(--bg2); border-radius: 10px; padding: 16px; border: 1px solid var(--border); display: flex; align-items: center; gap: 16px; }
+  .seance-time { background: var(--red); color: #fff; border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 70px; }
+  .seance-time .time { font-size: 16px; font-weight: 700; }
+  .seance-time .date { font-size: 10px; opacity: 0.8; }
+  .seance-details .film-name { font-weight: 600; font-size: 14px; }
+  .seance-details .salle-info { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: rgba(29,185,84,0.15); color: var(--success); }
+  .badge-red { background: rgba(229,9,20,0.15); color: var(--red); }
+
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text2); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🎬 CinéMax</div>
+  <div class="nav-links">
+    <button class="active" onclick="showPage('accueil')">Accueil</button>
+    <button onclick="showPage('films')">Films</button>
+    <button onclick="showPage('seances')">Séances</button>
+    <button onclick="showPage('salles')">Salles</button>
+    <button onclick="showPage('reservations')">Réservations</button>
+  </div>
+</nav>
+
+<!-- PAGE ACCUEIL -->
+<div class="page active" id="page-accueil">
+  <div class="hero">
+    <h1>Bienvenue à <span>CinéMax</span></h1>
+    <p>Découvrez les meilleurs films et réservez vos places en ligne</p>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="num" id="stat-films">-</div><div class="label">Films</div></div>
+      <div class="stat-card"><div class="num" id="stat-seances">-</div><div class="label">Séances</div></div>
+      <div class="stat-card"><div class="num" id="stat-salles">-</div><div class="label">Salles</div></div>
+      <div class="stat-card"><div class="num" id="stat-reservations">-</div><div class="label">Réservations</div></div>
+    </div>
+  </div>
+  <div class="section-title">Films à l'affiche</div>
+  <div id="films-grid-home" class="films-grid"></div>
+  <div class="section-title" style="margin-top: 32px;">Prochaines séances</div>
+  <div id="seances-home" class="seances-list"></div>
+</div>
+
+<!-- PAGE FILMS -->
+<div class="page" id="page-films">
+  <div class="table-header">
+    <h2>🎞️ Gestion des Films</h2>
+    <button class="btn btn-primary" onclick="openModal('film')">+ Ajouter un film</button>
+  </div>
+  <div id="alert-films"></div>
+  <table>
+    <thead><tr><th>ID</th><th>Titre</th><th>Année</th><th>Durée</th><th>Genre</th><th>Réalisateur</th><th>Actions</th></tr></thead>
+    <tbody id="films-tbody"></tbody>
+  </table>
+</div>
+
+<!-- PAGE SEANCES -->
+<div class="page" id="page-seances">
+  <div class="table-header">
+    <h2>🕐 Gestion des Séances</h2>
+    <button class="btn btn-primary" onclick="openModal('seance')">+ Ajouter une séance</button>
+  </div>
+  <div id="alert-seances"></div>
+  <table>
+    <thead><tr><th>ID</th><th>Film</th><th>Date</th><th>Heure</th><th>Places dispo</th><th>Salle</th><th>Actions</th></tr></thead>
+    <tbody id="seances-tbody"></tbody>
+  </table>
+</div>
+
+<!-- PAGE SALLES -->
+<div class="page" id="page-salles">
+  <div class="table-header">
+    <h2>🏛️ Gestion des Salles</h2>
+    <button class="btn btn-primary" onclick="openModal('salle')">+ Ajouter une salle</button>
+  </div>
+  <div id="alert-salles"></div>
+  <table>
+    <thead><tr><th>ID</th><th>Nom</th><th>Capacité</th><th>Actions</th></tr></thead>
+    <tbody id="salles-tbody"></tbody>
+  </table>
+</div>
+
+<!-- PAGE RESERVATIONS -->
+<div class="page" id="page-reservations">
+  <div class="table-header">
+    <h2>🎟️ Réservations</h2>
+    <button class="btn btn-primary" onclick="openModal('reservation')">+ Nouvelle réservation</button>
+  </div>
+  <div id="alert-reservations"></div>
+  <table>
+    <thead><tr><th>ID</th><th>Client</th><th>Séance</th><th>Film</th><th>Places</th><th>Actions</th></tr></thead>
+    <tbody id="reservations-tbody"></tbody>
+  </table>
+</div>
+
+<!-- MODAL FILM -->
+<div class="modal-overlay" id="modal-film">
+  <div class="modal">
+    <h3 id="modal-film-title">Ajouter un film</h3>
+    <input type="hidden" id="film-id">
+    <div class="form-group"><label>Titre</label><input id="film-titre" placeholder="Ex: Inception"></div>
+    <div class="form-group"><label>Année</label><input id="film-annee" type="number" placeholder="2024"></div>
+    <div class="form-group"><label>Durée (min)</label><input id="film-duree" type="number" placeholder="120"></div>
+    <div class="form-group"><label>Genre</label><input id="film-genre" placeholder="Ex: Science-Fiction"></div>
+    <div class="form-group"><label>Réalisateur</label><input id="film-realisateur" placeholder="Ex: Christopher Nolan"></div>
+    <div class="form-actions">
+      <button class="btn btn-cancel" onclick="closeModal('film')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveFilm()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SALLE -->
+<div class="modal-overlay" id="modal-salle">
+  <div class="modal">
+    <h3 id="modal-salle-title">Ajouter une salle</h3>
+    <input type="hidden" id="salle-id">
+    <div class="form-group"><label>Nom</label><input id="salle-nom" placeholder="Ex: Salle 1 - Grande Salle"></div>
+    <div class="form-group"><label>Capacité (places)</label><input id="salle-capacite" type="number" placeholder="200"></div>
+    <div class="form-actions">
+      <button class="btn btn-cancel" onclick="closeModal('salle')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveSalle()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SEANCE -->
+<div class="modal-overlay" id="modal-seance">
+  <div class="modal">
+    <h3 id="modal-seance-title">Ajouter une séance</h3>
+    <input type="hidden" id="seance-id">
+    <div class="form-group"><label>Film</label><select id="seance-film"></select></div>
+    <div class="form-group"><label>Salle</label><select id="seance-salle"></select></div>
+    <div class="form-group"><label>Date</label><input id="seance-date" type="date"></div>
+    <div class="form-group"><label>Heure</label><input id="seance-heure" type="time"></div>
+    <div class="form-group"><label>Places disponibles</label><input id="seance-places" type="number" placeholder="100"></div>
+    <div class="form-actions">
+      <button class="btn btn-cancel" onclick="closeModal('seance')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveSeance()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RESERVATION -->
+<div class="modal-overlay" id="modal-reservation">
+  <div class="modal">
+    <h3 id="modal-reservation-title">Nouvelle réservation</h3>
+    <input type="hidden" id="res-id">
+    <div class="form-group"><label>Nom du client</label><input id="res-client" placeholder="Ex: Ahmed Ben Ali"></div>
+    <div class="form-group"><label>Séance</label><select id="res-seance"></select></div>
+    <div class="form-group"><label>Nombre de places</label><input id="res-places" type="number" placeholder="2" min="1"></div>
+    <div class="form-actions">
+      <button class="btn btn-cancel" onclick="closeModal('reservation')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveReservation()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONFIGURATION — modifie cette URL si besoin
+// ═══════════════════════════════════════════════
+const API = 'http://localhost:8083/api';
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`.nav-links button[onclick="showPage('${name}')"]`).classList.add('active');
+  if (name === 'accueil') loadHome();
+  else if (name === 'films') loadFilms();
+  else if (name === 'seances') loadSeances();
+  else if (name === 'salles') loadSalles();
+  else if (name === 'reservations') loadReservations();
+}
+
+// ═══════════════════════════════════════════════
+// API HELPER
+// ═══════════════════════════════════════════════
+async function apiCall(url, method = 'GET', body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + url, opts);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+function showAlert(zone, msg, type = 'error') {
+  const el = document.getElementById('alert-' + zone);
+  if (!el) return;
+  el.innerHTML = `<div class="alert alert-${type === 'error' ? 'error' : 'success'}">${msg}</div>`;
+  setTimeout(() => { el.innerHTML = ''; }, 4000);
+}
+
+// ═══════════════════════════════════════════════
+// ACCUEIL
+// ═══════════════════════════════════════════════
+async function loadHome() {
+  try {
+    const [films, seances, salles, reservations] = await Promise.all([
+      apiCall('/films'), apiCall('/seances'), apiCall('/salles'), apiCall('/reservations')
+    ]);
+    document.getElementById('stat-films').textContent = films.length;
+    document.getElementById('stat-seances').textContent = seances.length;
+    document.getElementById('stat-salles').textContent = salles.length;
+    document.getElementById('stat-reservations').textContent = reservations.length;
+
+    const grid = document.getElementById('films-grid-home');
+    grid.innerHTML = films.length === 0
+      ? '<div class="empty-state"><div class="icon">🎬</div><p>Aucun film</p></div>'
+      : films.map(f => `
+        <div class="film-card">
+          <div class="film-poster">🎬</div>
+          <div class="film-info">
+            <div class="title">${f.titre}</div>
+            <div class="genre">${f.genre || ''} · ${f.annee || ''}</div>
+          </div>
+        </div>`).join('');
+
+    const seancesEl = document.getElementById('seances-home');
+    seancesEl.innerHTML = seances.length === 0
+      ? '<div class="empty-state"><div class="icon">🕐</div><p>Aucune séance</p></div>'
+      : seances.slice(0, 5).map(s => `
+        <div class="seance-card">
+          <div class="seance-time"><div class="time">${s.heure || '--:--'}</div><div class="date">${s.dateSeance || ''}</div></div>
+          <div class="seance-details">
+            <div class="film-name">${s.film ? s.film.titre : 'N/A'}</div>
+            <div class="salle-info">${s.salle ? s.salle.nom : ''} · ${s.placesDisponibles} places</div>
+          </div>
+          <span class="badge ${s.placesDisponibles > 0 ? 'badge-green' : 'badge-red'}">
+            ${s.placesDisponibles > 0 ? 'Disponible' : 'Complet'}
+          </span>
+        </div>`).join('');
+  } catch (e) {
+    document.getElementById('stat-films').textContent = '0';
+    document.getElementById('stat-seances').textContent = '0';
+    document.getElementById('stat-salles').textContent = '0';
+    document.getElementById('stat-reservations').textContent = '0';
+    document.getElementById('films-grid-home').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>Impossible de charger les données.<br>Vérifiez que le serveur Spring Boot tourne sur le port 8083.</p></div>';
+    document.getElementById('seances-home').innerHTML = '';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// FILMS CRUD
+// ═══════════════════════════════════════════════
+async function loadFilms() {
+  try {
+    const films = await apiCall('/films');
+    const tbody = document.getElementById('films-tbody');
+    tbody.innerHTML = films.length === 0
+      ? '<tr><td colspan="7" class="empty-state">Aucun film enregistré</td></tr>'
+      : films.map(f => `
+        <tr>
+          <td>${f.id}</td>
+          <td>${f.titre}</td>
+          <td>${f.annee}</td>
+          <td>${f.duree} min</td>
+          <td>${f.genre}</td>
+          <td>${f.realisateur}</td>
+          <td>
+            <button class="btn btn-edit" onclick="editFilm(${f.id})">✏️ Modifier</button>
+            <button class="btn btn-danger" onclick="deleteFilm(${f.id})" style="margin-left:6px">🗑️ Supprimer</button>
+          </td>
+        </tr>`).join('');
+  } catch (e) {
+    showAlert('films', 'Erreur de connexion à l\'API. Vérifiez que Spring Boot tourne sur localhost:8083');
+    document.getElementById('films-tbody').innerHTML = '';
+  }
+}
+
+async function saveFilm() {
+  const id = document.getElementById('film-id').value;
+  const film = {
+    titre: document.getElementById('film-titre').value,
+    annee: parseInt(document.getElementById('film-annee').value),
+    duree: parseInt(document.getElementById('film-duree').value),
+    genre: document.getElementById('film-genre').value,
+    realisateur: document.getElementById('film-realisateur').value
+  };
+  try {
+    if (id) await apiCall('/films/' + id, 'PUT', film);
+    else await apiCall('/films', 'POST', film);
+    closeModal('film');
+    loadFilms();
+    showAlert('films', id ? 'Film modifié !' : 'Film ajouté !', 'success');
+  } catch (e) { showAlert('films', 'Erreur lors de l\'enregistrement'); }
+}
+
+async function editFilm(id) {
+  try {
+    const f = await apiCall('/films/' + id);
+    document.getElementById('film-id').value = f.id;
+    document.getElementById('film-titre').value = f.titre;
+    document.getElementById('film-annee').value = f.annee;
+    document.getElementById('film-duree').value = f.duree;
+    document.getElementById('film-genre').value = f.genre;
+    document.getElementById('film-realisateur').value = f.realisateur;
+    document.getElementById('modal-film-title').textContent = 'Modifier le film';
+    openModal('film');
+  } catch (e) { showAlert('films', 'Erreur de chargement'); }
+}
+
+async function deleteFilm(id) {
+  if (!confirm('Supprimer ce film ?')) return;
+  try {
+    await apiCall('/films/' + id, 'DELETE');
+    loadFilms();
+    showAlert('films', 'Film supprimé', 'success');
+  } catch (e) { showAlert('films', 'Erreur lors de la suppression'); }
+}
+
+// ═══════════════════════════════════════════════
+// SALLES CRUD
+// ═══════════════════════════════════════════════
+async function loadSalles() {
+  try {
+    const salles = await apiCall('/salles');
+    const tbody = document.getElementById('salles-tbody');
+    tbody.innerHTML = salles.length === 0
+      ? '<tr><td colspan="4" class="empty-state">Aucune salle enregistrée</td></tr>'
+      : salles.map(s => `
+        <tr>
+          <td>${s.id}</td>
+          <td>${s.nom}</td>
+          <td>${s.capacite} places</td>
+          <td>
+            <button class="btn btn-edit" onclick="editSalle(${s.id})">✏️ Modifier</button>
+            <button class="btn btn-danger" onclick="deleteSalle(${s.id})" style="margin-left:6px">🗑️ Supprimer</button>
+          </td>
+        </tr>`).join('');
+  } catch (e) {
+    showAlert('salles', 'Erreur de connexion à l\'API');
+    document.getElementById('salles-tbody').innerHTML = '';
+  }
+}
+
+async function saveSalle() {
+  const id = document.getElementById('salle-id').value;
+  const salle = { nom: document.getElementById('salle-nom').value, capacite: parseInt(document.getElementById('salle-capacite').value) };
+  try {
+    if (id) await apiCall('/salles/' + id, 'PUT', salle);
+    else await apiCall('/salles', 'POST', salle);
+    closeModal('salle'); loadSalles();
+    showAlert('salles', id ? 'Salle modifiée !' : 'Salle ajoutée !', 'success');
+  } catch (e) { showAlert('salles', 'Erreur lors de l\'enregistrement'); }
+}
+
+async function editSalle(id) {
+  try {
+    const s = await apiCall('/salles/' + id);
+    document.getElementById('salle-id').value = s.id;
+    document.getElementById('salle-nom').value = s.nom;
+    document.getElementById('salle-capacite').value = s.capacite;
+    document.getElementById('modal-salle-title').textContent = 'Modifier la salle';
+    openModal('salle');
+  } catch (e) { showAlert('salles', 'Erreur de chargement'); }
+}
+
+async function deleteSalle(id) {
+  if (!confirm('Supprimer cette salle ?')) return;
+  try { await apiCall('/salles/' + id, 'DELETE'); loadSalles(); showAlert('salles', 'Salle supprimée', 'success'); }
+  catch (e) { showAlert('salles', 'Erreur lors de la suppression'); }
+}
+
+// ═══════════════════════════════════════════════
+// SEANCES CRUD
+// ═══════════════════════════════════════════════
+async function loadSeances() {
+  try {
+    const seances = await apiCall('/seances');
+    const tbody = document.getElementById('seances-tbody');
+    tbody.innerHTML = seances.length === 0
+      ? '<tr><td colspan="7" class="empty-state">Aucune séance enregistrée</td></tr>'
+      : seances.map(s => `
+        <tr>
+          <td>${s.id}</td>
+          <td>${s.film ? s.film.titre : 'N/A'}</td>
+          <td>${s.dateSeance}</td>
+          <td>${s.heure}</td>
+          <td>${s.placesDisponibles}</td>
+          <td>${s.salle ? s.salle.nom : 'N/A'}</td>
+          <td>
+            <button class="btn btn-edit" onclick="editSeance(${s.id})">✏️ Modifier</button>
+            <button class="btn btn-danger" onclick="deleteSeance(${s.id})" style="margin-left:6px">🗑️ Supprimer</button>
+          </td>
+        </tr>`).join('');
+  } catch (e) {
+    showAlert('seances', 'Erreur de connexion à l\'API');
+    document.getElementById('seances-tbody').innerHTML = '';
+  }
+}
+
+async function openSeanceModal() {
+  const [films, salles] = await Promise.all([apiCall('/films'), apiCall('/salles')]);
+  document.getElementById('seance-film').innerHTML = films.map(f => `<option value="${f.id}">${f.titre}</option>`).join('');
+  document.getElementById('seance-salle').innerHTML = salles.map(s => `<option value="${s.id}">${s.nom}</option>`).join('');
+}
+
+async function saveSeance() {
+  const id = document.getElementById('seance-id').value;
+  const filmId = document.getElementById('seance-film').value;
+  const salleId = document.getElementById('seance-salle').value;
+  const seance = {
+    dateSeance: document.getElementById('seance-date').value,
+    heure: document.getElementById('seance-heure').value,
+    placesDisponibles: parseInt(document.getElementById('seance-places').value),
+    film: { id: parseInt(filmId) },
+    salle: { id: parseInt(salleId) }
+  };
+  try {
+    if (id) await apiCall('/seances/' + id, 'PUT', seance);
+    else await apiCall('/seances', 'POST', seance);
+    closeModal('seance'); loadSeances();
+    showAlert('seances', id ? 'Séance modifiée !' : 'Séance ajoutée !', 'success');
+  } catch (e) { showAlert('seances', 'Erreur lors de l\'enregistrement'); }
+}
+
+async function editSeance(id) {
+  try {
+    await openSeanceModal();
+    const s = await apiCall('/seances/' + id);
+    document.getElementById('seance-id').value = s.id;
+    document.getElementById('seance-date').value = s.dateSeance;
+    document.getElementById('seance-heure').value = s.heure;
+    document.getElementById('seance-places').value = s.placesDisponibles;
+    if (s.film) document.getElementById('seance-film').value = s.film.id;
+    if (s.salle) document.getElementById('seance-salle').value = s.salle.id;
+    document.getElementById('modal-seance-title').textContent = 'Modifier la séance';
+    openModal('seance');
+  } catch (e) { showAlert('seances', 'Erreur de chargement'); }
+}
+
+async function deleteSeance(id) {
+  if (!confirm('Supprimer cette séance ?')) return;
+  try { await apiCall('/seances/' + id, 'DELETE'); loadSeances(); showAlert('seances', 'Séance supprimée', 'success'); }
+  catch (e) { showAlert('seances', 'Erreur lors de la suppression'); }
+}
+
+// ═══════════════════════════════════════════════
+// RESERVATIONS CRUD
+// ═══════════════════════════════════════════════
+async function loadReservations() {
+  try {
+    const res = await apiCall('/reservations');
+    const tbody = document.getElementById('reservations-tbody');
+    tbody.innerHTML = res.length === 0
+      ? '<tr><td colspan="6" class="empty-state">Aucune réservation</td></tr>'
+      : res.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.nomClient}</td>
+          <td>${r.seance ? r.seance.dateSeance + ' ' + r.seance.heure : 'N/A'}</td>
+          <td>${r.seance && r.seance.film ? r.seance.film.titre : 'N/A'}</td>
+          <td>${r.nombrePlaces}</td>
+          <td>
+            <button class="btn btn-danger" onclick="deleteReservation(${r.id})">🗑️ Annuler</button>
+          </td>
+        </tr>`).join('');
+  } catch (e) {
+    showAlert('reservations', 'Erreur de connexion à l\'API');
+    document.getElementById('reservations-tbody').innerHTML = '';
+  }
+}
+
+async function openReservationModal() {
+  const seances = await apiCall('/seances');
+  document.getElementById('res-seance').innerHTML = seances.map(s =>
+    `<option value="${s.id}">${s.dateSeance} ${s.heure} - ${s.film ? s.film.titre : ''}</option>`).join('');
+}
+
+async function saveReservation() {
+  const id = document.getElementById('res-id').value;
+  const seanceId = document.getElementById('res-seance').value;
+  const res = {
+    nomClient: document.getElementById('res-client').value,
+    nombrePlaces: parseInt(document.getElementById('res-places').value),
+    seance: { id: parseInt(seanceId) }
+  };
+  try {
+    if (id) await apiCall('/reservations/' + id, 'PUT', res);
+    else await apiCall('/reservations', 'POST', res);
+    closeModal('reservation'); loadReservations();
+    showAlert('reservations', 'Réservation enregistrée !', 'success');
+  } catch (e) { showAlert('reservations', 'Erreur lors de l\'enregistrement'); }
+}
+
+async function deleteReservation(id) {
+  if (!confirm('Annuler cette réservation ?')) return;
+  try { await apiCall('/reservations/' + id, 'DELETE'); loadReservations(); showAlert('reservations', 'Réservation annulée', 'success'); }
+  catch (e) { showAlert('reservations', 'Erreur'); }
+}
+
+// ═══════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════
+function openModal(type) {
+  if (type === 'seance') openSeanceModal();
+  if (type === 'reservation') openReservationModal();
+  if (type === 'film') {
+    document.getElementById('film-id').value = '';
+    document.getElementById('modal-film-title').textContent = 'Ajouter un film';
+    ['film-titre','film-annee','film-duree','film-genre','film-realisateur'].forEach(id => document.getElementById(id).value = '');
+  }
+  if (type === 'salle') {
+    document.getElementById('salle-id').value = '';
+    document.getElementById('modal-salle-title').textContent = 'Ajouter une salle';
+    ['salle-nom','salle-capacite'].forEach(id => document.getElementById(id).value = '');
+  }
+  if (type === 'seance') {
+    document.getElementById('seance-id').value = '';
+    document.getElementById('modal-seance-title').textContent = 'Ajouter une séance';
+  }
+  if (type === 'reservation') {
+    document.getElementById('res-id').value = '';
+    document.getElementById('modal-reservation-title').textContent = 'Nouvelle réservation';
+    document.getElementById('res-client').value = '';
+    document.getElementById('res-places').value = '';
+  }
+  document.getElementById('modal-' + type).classList.add('open');
+}
+
+function closeModal(type) {
+  document.getElementById('modal-' + type).classList.remove('open');
+}
+
+// Fermer modal en cliquant dehors
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// Chargement initial
+loadHome();
+</script>
+</body>
+</html>
